@@ -97,6 +97,7 @@ codeunit 52006 "MCON Item Repl. Cand. Mgt."
         OriginalItem.Get(SalesLine."No.");
         SetCandidateFilters(CandidateItem, OriginalItem);
         CandidateItem.SetCurrentKey("No.");
+
         if CandidateItem.FindSet() then
             repeat
                 if IsEligibleCandidateItem(SalesLine, OriginalItem, CandidateItem) then begin

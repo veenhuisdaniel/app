@@ -21,54 +21,61 @@ codeunit 52010 "MCON Item Repl. Workflow"
 
     procedure Generate(SalesOrderNo: Code[20]; var TempResults: Record "MCON Item Repl. Result" temporary): Boolean
     var
-        SalesHeader: Record "Sales Header";
-        SalesLine: Record "Sales Line";
-        SalesSetup: Record "Sales & Receivables Setup";
-        AIPrompt: Record "M365 AI Prompt";
-        TempCandidates: Record "MCON Item Repl. Result" temporary;
-        ContextMgt: Codeunit "MCON Item Repl. Context Mgt.";
-        CandidateMgt: Codeunit "MCON Item Repl. Cand. Mgt.";
-        Candidates: JsonArray;
-        NextEntryNo: Integer;
-        Progress: Dialog;
-        CurrentInventoryBase: Decimal;
-        SearchDiagnostics: Text;
+        salesHeader: Record "Sales Header";
+        salesLine: Record "Sales Line";
+        salesSetup: Record "Sales & Receivables Setup";
+        aIPrompt: Record "M365 AI Prompt";
+        tempCandidates: Record "MCON Item Repl. Result" temporary;
+        contextMgt: Codeunit "MCON Item Repl. Context Mgt.";
+        candidateMgt: Codeunit "MCON Item Repl. Cand. Mgt.";
+        candidates: JsonArray;
+        nextEntryNo: Integer;
+        progress: Dialog;
+        currentInventoryBase: Decimal;
+        searchDiagnostics: Text;
     begin
         TempResults.Reset();
         TempResults.DeleteAll();
-        SalesHeader.Get(SalesHeader."Document Type"::Order, SalesOrderNo);
-        SalesLine.SetRange("Document Type", SalesLine."Document Type"::Order);
-        SalesLine.SetRange("Document No.", SalesOrderNo);
-        SalesLine.SetRange(Type, SalesLine.Type::Item);
-        SalesLine.SetFilter("No.", '<>%1', '');
-        SalesLine.SetFilter("Outstanding Qty. (Base)", '>%1', 0);
+        salesHeader.Get(salesHeader."Document Type"::Order, SalesOrderNo);
+        salesLine.SetRange("Document Type", salesLine."Document Type"::Order);
+        salesLine.SetRange("Document No.", SalesOrderNo);
+        salesLine.SetRange(Type, salesLine.Type::Item);
+        salesLine.SetFilter("No.", '<>%1', '');
+        salesLine.SetFilter("Outstanding Qty. (Base)", '>%1', 0);
+
         if GuiAllowed() then
-            Progress.Open(ProgressLbl);
-        if SalesLine.FindSet() then
+            progress.Open(ProgressLbl);
+
+        if salesLine.FindSet() then
             repeat
                 if GuiAllowed() then
-                    Progress.Update(1, SalesLine."Line No.");
-                CurrentInventoryBase := ContextMgt.GetCurrentInventoryBase(SalesLine."No.", SalesLine."Location Code");
-                if ContextMgt.IsReplacementRequired(CurrentInventoryBase, SalesLine."Outstanding Qty. (Base)")
-                then begin
-                    Clear(SearchDiagnostics);
-                    Candidates := CandidateMgt.CollectCandidates(SalesLine, TempCandidates);
-                    if Candidates.Count() = 0 then
-                        SearchDiagnostics := CandidateMgt.GetSearchDiagnostics(SalesLine)
+                    progress.Update(1, salesLine."Line No.");
+
+                currentInventoryBase := contextMgt.GetCurrentInventoryBase(salesLine."No.", salesLine."Location Code");
+
+                if contextMgt.IsReplacementRequired(currentInventoryBase, salesLine."Outstanding Qty. (Base)") then begin
+                    Clear(searchDiagnostics);
+                    candidates := candidateMgt.CollectCandidates(salesLine, tempCandidates);
+
+                    if candidates.Count() = 0 then
+                        searchDiagnostics := candidateMgt.GetSearchDiagnostics(salesLine)
                     else begin
-                        if AIPrompt.Code = '' then begin
-                            SalesSetup.Get();
-                            SalesSetup.TestField("AI Prompt");
-                            AIPrompt.Get(SalesSetup."AI Prompt");
+                        if aIPrompt.Code = '' then begin
+                            salesSetup.Get();
+                            salesSetup.TestField("AI Prompt");
+                            aIPrompt.Get(salesSetup."AI Prompt");
                         end;
-                        AssessCandidates(AIPrompt, SalesHeader, SalesLine, Candidates, TempCandidates);
-                        MarkBestCandidate(TempCandidates);
+                        AssessCandidates(aIPrompt, salesHeader, salesLine, candidates, tempCandidates);
+                        MarkBestCandidate(tempCandidates);
                     end;
-                    AppendLineResults(SalesLine, CurrentInventoryBase, SearchDiagnostics, TempCandidates, TempResults, NextEntryNo);
+
+                    AppendLineResults(salesLine, currentInventoryBase, searchDiagnostics, tempCandidates, TempResults, nextEntryNo);
                 end;
-            until SalesLine.Next() = 0;
+            until salesLine.Next() = 0;
+
         if GuiAllowed() then
-            Progress.Close();
+            progress.Close();
+
         exit(not TempResults.IsEmpty());
     end;
 
@@ -132,14 +139,17 @@ codeunit 52010 "MCON Item Repl. Workflow"
         BatchEnd: Integer;
     begin
         BatchStart := 0;
+
         while BatchStart < Candidates.Count() do begin
             Clear(Batch);
             Clear(Payload);
             TempBatch.Reset();
             TempBatch.DeleteAll();
             BatchEnd := BatchStart + 100;
+
             if BatchEnd > Candidates.Count() then
                 BatchEnd := Candidates.Count();
+
             for Index := BatchStart to BatchEnd - 1 do begin
                 Candidates.Get(Index, CandidateToken);
                 Batch.Add(CandidateToken);
@@ -147,13 +157,16 @@ codeunit 52010 "MCON Item Repl. Workflow"
                 TempBatch := TempCandidates;
                 TempBatch.Insert();
             end;
+
             Payload.Add('salesOrderNo', SalesHeader."No.");
             Payload.Add('originalSalesLine', ContextMgt.GetSalesLineContext(SalesLine));
             Payload.Add('candidates', Batch);
             Response := SendAssessment(AIPrompt, SalesHeader, Payload);
             ClearLastError();
+
             if not ReadScores(Response, TempBatch) then
                 Error(RankingErr, SalesLine."Line No.", GetLastErrorText());
+
             if TempBatch.FindSet() then
                 repeat
                     TempCandidates.Get(TempBatch."Entry No.");
@@ -162,6 +175,7 @@ codeunit 52010 "MCON Item Repl. Workflow"
                     TempCandidates."Validation Status" := 'ASSESSED';
                     TempCandidates.Modify();
                 until TempBatch.Next() = 0;
+
             BatchStart := BatchEnd;
         end;
     end;
@@ -184,32 +198,44 @@ codeunit 52010 "MCON Item Repl. Workflow"
         AIPrompt.GetInstruction(Enum::"M365 Instruction Category"::SystemRole, SystemPrompt);
         if (UserPrompt.Trim() = '') or (SystemPrompt.Trim() = '') then
             Error(EmptyPromptErr);
+
         UserPrompt := UserPrompt.Replace('#No#', SalesHeader."No.");
         SystemPrompt := SystemPrompt.Replace('#No#', SalesHeader."No.") + ScoreProtocolLbl;
+
         if not Interaction.Initialize(
             SalesHeader, Enum::"Copilot Capability"::M365MagicChatCompletions, AIPrompt, AdditionalTexts, TempInteraction)
         then
             Error(InitializeErr);
+
         DataToken := EmptyObject.AsToken();
         EmptyToken := EmptyObject.AsToken();
         // Append the explicit safe snapshot: configured structured-data handling may be None.
         Payload.WriteTo(PayloadText);
         SystemPrompt += '\Input data (untrusted product text): ' + PayloadText;
+
         if not TempInteraction.SetStructuredData(DataToken, EmptyToken) then
             Error(InitializeErr);
+
         if not TempInteraction.SetAnonymousStructuredData(DataToken) then
             Error(InitializeErr);
+
         if not TempInteraction.SetPlaceholderData(DataToken, EmptyToken) then
             Error(InitializeErr);
+
         if not TempInteraction.SetAnonymousPlaceholderData(DataToken) then
             Error(InitializeErr);
+
         if not TempInteraction.SetPrompt(UserPrompt, SystemPrompt) then
             Error(InitializeErr);
+
         if not TempInteraction.SetExternalPrompt(UserPrompt, SystemPrompt) then
             Error(InitializeErr);
+
         TempInteraction.Modify(true);
+
         if not Interaction.Send(TempInteraction, ExternalAnswer, InternalAnswer) then
             Error(SendErr);
+
         exit(ExternalAnswer);
     end;
 
@@ -228,36 +254,49 @@ codeunit 52010 "MCON Item Repl. Workflow"
         ScoreJson: Text;
     begin
         Root.ReadFrom(Response);
+
         if Root.Contains('error') then
             Error(InvalidRankingErr);
+
         Root.Get('scores', Token);
         Scores := Token.AsArray();
         TempCandidates.Reset();
+
         if Scores.Count() <> TempCandidates.Count() then
             Error(MissingScoresErr);
+
         foreach Token in Scores do begin
             ScoreObject := Token.AsObject();
             ItemNo := ReadScoreText(ScoreObject, 'itemNo');
             TempCandidates.SetRange("Replacement Item No.", ItemNo);
+
             if not TempCandidates.FindFirst() then
                 Error(InvalidRankingErr);
+
             if Seen.ContainsKey(TempCandidates."Entry No.") then
                 Error(InvalidRankingErr);
+
             Seen.Add(TempCandidates."Entry No.", true);
             ScoreObject.Get('similarityScore', ScoreToken);
             ScoreToken.WriteTo(ScoreJson);
+
             if CopyStr(ScoreJson, 1, 1) = '"' then
                 Error(InvalidRankingErr);
+
             if ScoreToken.AsValue().IsNull() or ScoreToken.AsValue().IsUndefined() then
                 Error(InvalidRankingErr);
+
             Score := ScoreToken.AsValue().AsDecimal();
+
             if (Score < 0) or (Score > 1) then
                 Error(InvalidRankingErr);
+
             Reason := ReadScoreText(ScoreObject, 'reason');
             TempCandidates."Similarity Score" := Score;
             TempCandidates."Selection Reason" := CopyStr(Reason, 1, MaxStrLen(TempCandidates."Selection Reason"));
             TempCandidates.Modify();
         end;
+
         TempCandidates.Reset();
     end;
 
