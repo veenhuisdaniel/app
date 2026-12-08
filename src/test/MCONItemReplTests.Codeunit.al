@@ -9,7 +9,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
         SeedCandidates(TempCandidates);
-        if not Workflow.ReadScores(
+        if not Workflow.ReadCandidateScores(
             '{"scores":[{"itemNo":"B","similarityScore":0.9,"reason":"Better match"},{"itemNo":"A","similarityScore":0.75,"reason":"Acceptable"}]}',
             TempCandidates)
         then
@@ -29,9 +29,9 @@ codeunit 52999 "MCON Item Repl. Tests"
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
         SeedCandidates(TempCandidates);
-        if Workflow.ReadScores('{"scores":[]}', TempCandidates) then
+        if Workflow.ReadCandidateScores('{"scores":[]}', TempCandidates) then
             Error('Missing scores were accepted.');
-        if Workflow.ReadScores(
+        if Workflow.ReadCandidateScores(
             '{"scores":[{"itemNo":"C","similarityScore":0.9,"reason":"Unknown"},{"itemNo":"B","similarityScore":0.8,"reason":"Known"}]}',
             TempCandidates)
         then
@@ -45,7 +45,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
         SeedCandidates(TempCandidates);
-        if Workflow.ReadScores(
+        if Workflow.ReadCandidateScores(
             '{"scores":[{"itemNo":"A","similarityScore":0.9,"reason":"First"},{"itemNo":"A","similarityScore":0.8,"reason":"Duplicate"}]}',
             TempCandidates)
         then
@@ -72,9 +72,9 @@ codeunit 52999 "MCON Item Repl. Tests"
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
         SeedCandidates(TempCandidates);
-        if Workflow.ReadScores('{"error":{"reason":"unavailable"},"scores":[]}', TempCandidates) then
+        if Workflow.ReadCandidateScores('{"error":{"reason":"unavailable"},"scores":[]}', TempCandidates) then
             Error('An agent error was accepted.');
-        if Workflow.ReadScores('not JSON', TempCandidates) then
+        if Workflow.ReadCandidateScores('not JSON', TempCandidates) then
             Error('Invalid JSON was accepted.');
     end;
 
@@ -116,8 +116,8 @@ codeunit 52999 "MCON Item Repl. Tests"
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
         TempCandidate."Replacement Item No." := 'B';
-        TempCandidate."Validation Status" := 'ASSESSED';
-        if Workflow.ApplyReplacement(TempCandidate) then
+        TempCandidate.Assessed := true;
+        if Workflow.ApplySelectedReplacement(TempCandidate) then
             Error('Rejecting the confirmation must not apply a replacement.');
     end;
 
@@ -143,7 +143,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         TempCandidates.ModifyAll("Similarity Score", 0.8);
         Workflow.MarkBestCandidate(TempCandidates);
         NextEntryNo := 0;
-        Workflow.AppendLineResults(TempSalesLine, 1, '', TempCandidates, TempResults, NextEntryNo);
+        Workflow.AppendProposalRows(TempSalesLine, 1, '', TempCandidates, TempResults, NextEntryNo);
         if TempResults.Count() <> 3 then
             Error('Expected one original row and two separate candidate rows.');
         TempResults.Get(1);
@@ -172,7 +172,7 @@ codeunit 52999 "MCON Item Repl. Tests"
     begin
         SeedOriginal(TempSalesLine);
         NextEntryNo := 0;
-        Workflow.AppendLineResults(TempSalesLine, 1, 'Category matches: 0', TempCandidates, TempResults, NextEntryNo);
+        Workflow.AppendProposalRows(TempSalesLine, 1, 'Category matches: 0', TempCandidates, TempResults, NextEntryNo);
         if TempResults.Count() <> 1 then
             Error('No candidates must not create a replacement row.');
         TempResults.Get(1);
@@ -196,7 +196,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         TempCandidates.ModifyAll("Similarity Score", 0.7);
         Workflow.MarkBestCandidate(TempCandidates);
         NextEntryNo := 0;
-        Workflow.AppendLineResults(TempSalesLine, 1, '', TempCandidates, TempResults, NextEntryNo);
+        Workflow.AppendProposalRows(TempSalesLine, 1, '', TempCandidates, TempResults, NextEntryNo);
         TempResults.Get(1);
         if not TempResults."Is Original" or (TempResults."Result Reason" = '') then
             Error('An insufficient AI score must produce a warning on the original for the top-of-dialog message.');
@@ -283,7 +283,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         TempSalesLines."Document No." := 'OTHER';
         TempSalesLines."Line No." := 90000;
         TempSalesLines.Insert();
-        NextLineNo := Workflow.GetNextSalesLineNo(TempSalesLines, 'TEST');
+        NextLineNo := Workflow.GetNextSalesOrderLineNo(TempSalesLines, 'TEST');
         if NextLineNo <> 30000 then
             Error('The new line must follow the last line of the same order, not another document.');
     end;
@@ -298,7 +298,7 @@ codeunit 52999 "MCON Item Repl. Tests"
         TempSalesLines."Document No." := 'TEST';
         TempSalesLines."Line No." := 2147480000;
         TempSalesLines.Insert();
-        asserterror Workflow.GetNextSalesLineNo(TempSalesLines, 'TEST');
+        asserterror Workflow.GetNextSalesOrderLineNo(TempSalesLines, 'TEST');
     end;
 
     local procedure SeedCandidates(var TempCandidates: Record "MCON Item Repl. Result" temporary)
@@ -316,7 +316,7 @@ codeunit 52999 "MCON Item Repl. Tests"
     var
         Workflow: Codeunit "MCON Item Repl. Workflow";
     begin
-        if Workflow.ReadScores(
+        if Workflow.ReadCandidateScores(
             '{"scores":[{"itemNo":"A","similarityScore":' + ScoreJson +
             ',"reason":"Test"},{"itemNo":"B","similarityScore":0.8,"reason":"Valid"}]}', TempCandidates)
         then

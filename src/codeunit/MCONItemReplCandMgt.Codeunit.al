@@ -113,9 +113,7 @@ codeunit 52006 "MCON Item Repl. Cand. Mgt."
                     TempCandidates."Location Code" := SalesLine."Location Code";
                     TempCandidates."Unit of Measure Code" := SalesLine."Unit of Measure Code";
                     TempCandidates."Required Quantity" := SalesLine."Outstanding Quantity";
-                    TempCandidates."Required Quantity Base" := SalesLine."Outstanding Qty. (Base)";
                     TempCandidates."Current Inventory Base" := ContextMgt.GetCurrentInventoryBase(OriginalItem."No.", SalesLine."Location Code");
-                    TempCandidates."Replacement Required" := true;
                     TempCandidates."Replacement Item No." := CandidateItem."No.";
                     TempCandidates."Replacement Item Description" := CandidateItem.Description;
                     TempCandidates."Replacement Inv. Base" := GetCurrentInventoryBase(CandidateItem, SalesLine."Location Code");

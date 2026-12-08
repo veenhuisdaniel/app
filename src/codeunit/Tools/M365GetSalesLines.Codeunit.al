@@ -7,7 +7,6 @@ codeunit 52002 "M365 Get Sales Lines" implements "AOAI Function"
     var
         FunctionNameLbl: Label 'getSalesLines', Locked = true, Comment = 'The name of the ai function.';
         FunctionDescriptionLbl: Label 'Returns the lines of the current sales document. For every line of type Item call the function getItem with the field no to get the details of the item.', Locked = true;
-        NoDocumentErr: Label 'No sales document is available in the current context.', Locked = true;
 
     procedure GetPrompt(): JsonObject
     var

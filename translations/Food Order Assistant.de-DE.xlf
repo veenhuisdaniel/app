@@ -3,17 +3,17 @@
   <file datatype="xml" source-language="en-US" target-language="de-DE" original="Food Order Assistant.g.xlf">
     <body>
       <group id="body">
-        <trans-unit id="Table 2674019746 - Field 2279323338 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Action</source>
-          <target>Aktion</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Action - Property Caption</note>
-        </trans-unit>
         <trans-unit id="Table 2674019746 - Field 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Applied</source>
           <target>Übernommen</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Applied - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2674019746 - Field 323077751 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assessed</source>
+          <target>Bewertet</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Assessed - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 2674019746 - Field 2983005986 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Current Inventory Base</source>
@@ -26,12 +26,6 @@
           <target>Lfd. Nr.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Entry No. - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 607593867 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Evaluated Candidate Count</source>
-          <target>Anzahl bewerteter Kandidaten</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Evaluated Candidate Count - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 2674019746 - Field 2200046723 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Indentation</source>
@@ -75,24 +69,6 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Original Sales Line SystemId - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 3656306757 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Proposed Quantity</source>
-          <target>Vorgeschlagene Menge</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Proposed Quantity - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 1590123186 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Proposed Quantity Base</source>
-          <target>Vorgeschlagene Menge (Basiseinheit)</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Proposed Quantity Base - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 1908046867 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reason Code</source>
-          <target>Ursachencode</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Reason Code - Property Caption</note>
-        </trans-unit>
         <trans-unit id="Table 2674019746 - Field 3380760239 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recommended</source>
           <target>Empfohlen</target>
@@ -117,23 +93,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Replacement Item No. - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 617444201 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Replacement Required</source>
-          <target>Ersatz erforderlich</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Replacement Required - Property Caption</note>
-        </trans-unit>
         <trans-unit id="Table 2674019746 - Field 3739782014 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Required Quantity</source>
           <target>Erforderliche Menge</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Required Quantity - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 2023291729 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Required Quantity Base</source>
-          <target>Erforderliche Menge (Basiseinheit)</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Required Quantity Base - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 2674019746 - Field 3535442407 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Result Reason</source>
@@ -176,18 +140,6 @@
           <target>Einheitencode</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Unit of Measure Code - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 376626676 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Validation Message</source>
-          <target>Überprüfungsmeldung</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Validation Message - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 2674019746 - Field 3535457361 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Validation Status</source>
-          <target>Überprüfungsstatus</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MCON Item Repl. Result - Field Validation Status - Property Caption</note>
         </trans-unit>
         <trans-unit id="Codeunit 2757674179 - NamedType 3042597744" size-unit="char" translate="yes" xml:space="preserve">
           <source>The originalSalesLineSystemId argument must be a GUID.</source>
@@ -242,96 +194,6 @@
           <target>Der Verkaufsauftrag %1 ist nicht vorhanden.</target>
           <note from="Developer" annotates="general" priority="2">%1 = Sales order number</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Context Mgt. - NamedType OrderNotFoundErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3245750552" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The agent reported an error: %1</source>
-          <target>Der Agent hat einen Fehler gemeldet: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = error returned in the JSON response</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType AgentErrorErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 4166764677" size-unit="char" translate="yes" xml:space="preserve">
-          <source>More than one recommendation was returned for the same sales line.</source>
-          <target>Für dieselbe Verkaufszeile wurde mehr als eine Empfehlung zurückgegeben.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType DuplicateRecommendationErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 250751926" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The recommendation contains an unsupported action or reasonCode.</source>
-          <target>Die Empfehlung enthält eine nicht unterstützte Aktion oder einen nicht unterstützten reasonCode.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidActionErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 1408987463" size-unit="char" translate="yes" xml:space="preserve">
-          <source>inventoryCalculation must be CURRENT_INVENTORY.</source>
-          <target>inventoryCalculation muss CURRENT_INVENTORY sein.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidCalculationErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 2218744470" size-unit="char" translate="yes" xml:space="preserve">
-          <source>evaluatedCandidateCount cannot be negative.</source>
-          <target>evaluatedCandidateCount darf nicht negativ sein.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidCandidateCountErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3895367688" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The agent response is not valid JSON.</source>
-          <target>Die Antwort des Agents ist kein gültiges JSON.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidJsonErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3224358591" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A recommendation is malformed or refers to an invalid sales line.</source>
-          <target>Eine Empfehlung ist fehlerhaft oder verweist auf eine ungültige Verkaufszeile.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidRecommendationErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3417359134" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The replacement item is not a current eligible candidate or the recommendation quantities are stale.</source>
-          <target>Der Ersatzartikel ist kein aktuell zulässiger Kandidat oder die empfohlenen Mengen sind veraltet.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidReplacementErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 232778209" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The agent response is invalid: %1</source>
-          <target>Die Antwort ist ungültig: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = validation detail</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidResponseErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 1521412279" size-unit="char" translate="yes" xml:space="preserve">
-          <source>schemaVersion must be 1.0.</source>
-          <target>schemaVersion muss 1.0 sein.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidSchemaErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 2792154040" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A replacement recommendation must have a similarityScore from 0.75 through 1.</source>
-          <target>Eine Ersatzempfehlung muss einen Ähnlichkeitswert von 0.75 bis einschließlich 1 aufweisen.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType InvalidScoreErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3449882362" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The response contains salesOrderNo "%1", but the requested order number is "%2".</source>
-          <target>Die Antwort enthält die Verkaufsauftragsnr. "%1", die angeforderte Auftragsnr. lautet jedoch "%2".</target>
-          <note from="Developer" annotates="general" priority="2">%1 = returned sales order number, %2 = expected sales order number</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType MismatchedOrderErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 3304850081" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The response must contain salesOrderNo with the requested order number %1.</source>
-          <target>Die Antwort muss die Verkaufsauftragsnr. %1 enthalten.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = expected sales order number</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType MissingOrderErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 2883321173" size-unit="char" translate="yes" xml:space="preserve">
-          <source>recommendations must be a JSON array.</source>
-          <target>recommendations muss ein JSON-Array sein.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType MissingRecommendationsErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2002429122 - NamedType 1531178868" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sales order %1 no longer exists.</source>
-          <target>Der Verkaufsauftrag %1 ist nicht mehr vorhanden.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = expected sales order number</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MCON Item Repl. Result Mgt. - NamedType OrderNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1694257600 - NamedType 4162493851" size-unit="char" translate="yes" xml:space="preserve">
           <source>This sales line has item tracking, reservations or warehouse documents. Remove those assignments manually before replacing the item.</source>

@@ -16,21 +16,13 @@ table 52000 "MCON Item Repl. Result"
         field(6; "Original Item Description"; Text[100]) { }
         field(7; "Current Inventory Base"; Decimal) { }
         field(8; "Required Quantity"; Decimal) { }
-        field(9; "Required Quantity Base"; Decimal) { }
-        field(10; "Replacement Required"; Boolean) { }
-        field(11; Action; Code[40]) { }
         field(12; "Replacement Item No."; Code[20]) { }
         field(13; "Replacement Item Description"; Text[100]) { }
         field(14; "Replacement Inv. Base"; Decimal) { }
-        field(15; "Proposed Quantity"; Decimal) { }
-        field(16; "Proposed Quantity Base"; Decimal) { }
         field(17; "Similarity Score"; Decimal) { }
         field(18; "Selection Reason"; Text[250]) { }
-        field(19; "Reason Code"; Code[50]) { }
         field(20; "Result Reason"; Text[250]) { }
-        field(21; "Evaluated Candidate Count"; Integer) { }
-        field(22; "Validation Status"; Code[10]) { }
-        field(23; "Validation Message"; Text[250]) { }
+        field(22; Assessed; Boolean) { }
         field(24; Recommended; Boolean) { }
         field(25; Applied; Boolean) { }
         field(26; "Source Modified At"; DateTime) { }

@@ -20,7 +20,6 @@ permissionset 52000 "MCON ITEM REPL"
         codeunit "MCON Item Attribute Mgt." = X,
         codeunit "MCON Item Repl. Context Mgt." = X,
         codeunit "MCON Item Repl. Cand. Mgt." = X,
-        codeunit "MCON Item Repl. Result Mgt." = X,
         codeunit "MCON Item Repl. Workflow" = X,
         codeunit "MCON Get Unavailable Lines" = X,
         codeunit "MCON Get Replacement Cand." = X,

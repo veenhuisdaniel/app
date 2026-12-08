@@ -114,7 +114,7 @@ page 52000 "MCON Item Repl. Proposals"
                     TempLineResults: Record "MCON Item Repl. Result" temporary;
                     Workflow: Codeunit "MCON Item Repl. Workflow";
                 begin
-                    if Workflow.ApplyReplacement(Rec) then begin
+                    if Workflow.ApplySelectedReplacement(Rec) then begin
                         TempLineResults.Copy(Rec, true);
                         TempLineResults.Reset();
                         TempLineResults.SetRange("Original Sales Line SystemId", Rec."Original Sales Line SystemId");
@@ -160,7 +160,7 @@ page 52000 "MCON Item Repl. Proposals"
     trigger OnAfterGetCurrRecord()
     begin
         CanApply := not Rec."Is Original" and not Rec.Applied and
-            (Rec."Replacement Item No." <> '') and (Rec."Validation Status" = 'ASSESSED');
+            (Rec."Replacement Item No." <> '') and Rec.Assessed;
     end;
 
     var

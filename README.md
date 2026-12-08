@@ -582,7 +582,7 @@ System- und Benutzerprompt kommen somit aus der Einrichtung; Antwortformat und D
 <a id="uebernahme"></a>
 ## 10. Übernahme und Behandlung von Teillieferungen
 
-Zentrale Implementierung: [ApplyReplacement und zugehörige Methoden](src/codeunit/MCONItemReplWorkflow.Codeunit.al).
+Zentrale Implementierung: [ApplySelectedReplacement und zugehörige Methoden](src/codeunit/MCONItemReplWorkflow.Codeunit.al).
 
 ### 10.1 Gemeinsame Vorprüfungen
 
@@ -699,7 +699,7 @@ Solche Bindungen werden nicht automatisch entfernt. Die Sachbearbeitung bzw. Adm
 
 ### 11.1 Start der Analyse
 
-Die [Verkaufsauftragsaktion](src/pageext/Pag-Ext52000.SalesOrderExt.al) speichert zunächst den aktuellen Verkaufskopf und führt ein `Commit()` aus.
+Die [Verkaufsauftragsaktion](src/pageext/SalesOrderExt.PageExt.al) speichert zunächst den aktuellen Verkaufskopf und führt ein `Commit()` aus.
 
 Die anschließend erzeugten Vorschläge liegen in temporären Tabellen. Die eigentliche Ersatzübernahme findet zu diesem Zeitpunkt noch nicht statt.
 
@@ -790,20 +790,20 @@ Verkaufsauftrag: Ersatzartikel suchen
   |
   +-- Verkaufskopf speichern / Commit
   |
-  +-- Workflow.Generate
+  +-- Workflow.GenerateReplacementProposals
   |     +-- Originalzeilen und Bestand prüfen
   |     +-- CandidateMgt.CollectCandidates
   |     +-- bei null Kandidaten: Suchdiagnose
   |     +-- sonst: AssessCandidates
   |     |          +-- SendAssessment / M365 AI Interaction
-  |     |          +-- ReadScores
+  |     |          +-- ReadCandidateScores
   |     +-- MarkBestCandidate
-  |     +-- AppendLineResults
+  |     +-- AppendProposalRows
   |
   +-- Commit / modaler Ergebnisdialog
         |
         +-- Ausgewählten Ersatzartikel verwenden
-              +-- ApplyReplacement
+              +-- ApplySelectedReplacement
                     +-- bestätigen / sperren / erneut prüfen
                     +-- ungeliefert: Artikel direkt ändern
                     +-- teilgeliefert: SplitPartiallyShippedLine
@@ -817,7 +817,7 @@ Objekt-IDs können sich zwischen unterschiedlichen AL-Objektarten wiederholen.
 |---|---:|---|---|
 | TableExtension | 52000 | [Sales & Receivables Setup Ext](src/tableext/SalesReceivablesSetupExt.TableExt.al) | Feld `AI Prompt` |
 | PageExtension | 52001 | [Sales & Receivables Setup Ext](src/pageext/SalesReceivablesSetupExt.PageExt.al) | Einrichtung des Prompts auf der Standardseite |
-| PageExtension | 52000 | [Sales Order Ext](src/pageext/Pag-Ext52000.SalesOrderExt.al) | Einstieg über Verkaufsauftrag |
+| PageExtension | 52000 | [Sales Order Ext](src/pageext/SalesOrderExt.PageExt.al) | Einstieg über Verkaufsauftrag |
 | Codeunit | 52004 | [MCON Item Attribute Mgt.](src/codeunit/MCONItemAttributeMgt.Codeunit.al) | Artikelattribute für KI-Kontext |
 | Codeunit | 52005 | [MCON Item Repl. Context Mgt.](src/codeunit/MCONItemReplContextMgt.Codeunit.al) | Auftrags-/Zeilenkontext und Bestandsabfrage |
 | Codeunit | 52006 | [MCON Item Repl. Cand. Mgt.](src/codeunit/MCONItemReplCandMgt.Codeunit.al) | Kandidatensuche, Eignung, Diagnose, ältere Paging-API |
@@ -828,26 +828,24 @@ Objekt-IDs können sich zwischen unterschiedlichen AL-Objektarten wiederholen.
 | Codeunit | 52999 | [MCON Item Repl. Tests](src/test/MCONItemReplTests.Codeunit.al) | Automatisierte, fokussierte AL-Tests |
 | Codeunit | 52007 | [MCON Get Unavailable Lines](src/codeunit/Tools/MCONGetUnavailableLines.Codeunit.al) | Ältere AOAI-Funktion für Auftragskontext |
 | Codeunit | 52008 | [MCON Get Replacement Cand.](src/codeunit/Tools/MCONGetReplacementCand.Codeunit.al) | Ältere AOAI-Funktion für Kandidatenseiten |
-| Codeunit | 52009 | [MCON Item Repl. Result Mgt.](src/codeunit/MCONItemReplResultMgt.Codeunit.al) | Älterer `recommendations`-Antwortvertrag |
 | Codeunit | 52002 | [M365 Get Sales Lines](src/codeunit/Tools/M365GetSalesLines.Codeunit.al) | Früherer generischer Verkaufszeilen-Toolansatz |
 | Codeunit | 52003 | [M365 Get Item](src/codeunit/Tools/M365GetItem.Codeunit.al) | Früherer generischer Artikel-Toolansatz |
-| Codeunit | 52000 | [Base Functions](src/codeunit/Cod52000.BaseFunctions.al) | Gerüst für `M365 AI Operation`, Methoden ohne Implementierung |
 | EnumExtension | 52000 | [M365 AI Prompt Tool Ext](src/enumext/M365AIPromptToolExt.EnumExt.al) | Registrierung der vier AOAI-Tools |
 
 ### 13.3 Wichtige Methoden
 
 | Methode im Workflow | Verantwortung |
 |---|---|
-| `Generate` | Kandidatensuche und Bewertung für den Auftrag koordinieren |
-| `AppendLineResults` | Originalzeile und getrennte Kandidatenzeilen aufbauen |
+| `GenerateReplacementProposals` | Kandidatensuche und Bewertung für den Auftrag koordinieren |
+| `AppendProposalRows` | Originalzeile und getrennte Kandidatenzeilen aufbauen |
 | `AssessCandidates` | Bewertung in Paketen von maximal 100 Kandidaten |
 | `SendAssessment` | Prompts laden, Kontext anhängen, MAGiC aufrufen |
-| `ReadScores` | KI-Antwort lesen und prüfen; Fehler werden vom Aufrufer gemeldet |
+| `ReadCandidateScores` | KI-Antwort lesen und prüfen; Fehler werden vom Aufrufer gemeldet |
 | `MarkBestCandidate` | Beste automatische Empfehlung ab Score 0,75 bestimmen |
-| `ApplyReplacement` | Bestätigung, Schutzprüfungen und Übernahme koordinieren |
+| `ApplySelectedReplacement` | Bestätigung, Schutzprüfungen und Übernahme koordinieren |
 | `CheckReplacementPostingState` | Konsistenz des Mengen-/Buchungszustands prüfen |
 | `SplitPartiallyShippedLine` | Gelieferte Originalmenge erhalten und Restmengenzeile erzeugen |
-| `GetNextSalesLineNo` | Nächste angehängte Zeilennummer bestimmen |
+| `GetNextSalesOrderLineNo` | Nächste angehängte Zeilennummer bestimmen |
 | `CheckReplacementInventory` | Tatsächlichen Basisbedarf der Ersatzzeile prüfen |
 
 ### 13.4 Temporärer Ergebnispuffer
@@ -861,13 +859,13 @@ Wichtige Feldgruppen:
 | Identität | Lfd. Nr., Verkaufsauftragsnr., Originalzeilennr., Original-SystemId |
 | Originalartikel | Artikelnr., Beschreibung, Bestand, Restmengen |
 | Kandidat | Ersatzartikelnr., Beschreibung, Bestand |
-| Bewertung | Score, Begründung, empfohlen, Bewertungsstatus |
+| Bewertung | Score, Begründung, bewertet, empfohlen |
 | Schutzsnapshot | `Source Modified At`, Lagerort, Einheit |
 | Darstellung | `Is Original`, `Indentation` |
 | Hinweise | Ergebnisgrund, Suchdiagnose |
 | Sitzungsstatus | `Applied` |
 
-Die älteren Felder für Action-/Reason-Codes und vorgeschlagene Mengen bleiben für den älteren Ergebnisvertrag vorhanden. Ihre Existenz bedeutet nicht, dass der aktuelle KI-Prompt diese Felder liefern muss.
+Der Puffer enthält nur Daten, die für Anzeige, Übernahme, Bestandsprüfung und Schutz vor zwischenzeitlichen Änderungen benötigt werden.
 
 <a id="json"></a>
 ## 14. JSON-Verträge des aktuellen Ablaufs
@@ -974,38 +972,19 @@ Für das ältere Kandidaten-Paging:
 - Die Kennung `candidateSetId` basiert auf der Original-SystemId, nicht auf einem dauerhaft gespeicherten Bestandssnapshot.
 - Zählung und Seitenabruf erfolgen durch getrennte aktuelle Lesevorgänge.
 
-### 15.2 Älterer Ergebnisvertrag
+### 15.2 Abweichender Datenumfang
 
-Die [ältere Ergebnisverwaltung](src/codeunit/MCONItemReplResultMgt.Codeunit.al) kennt einen anderen Vertrag mit:
+Das ältere `getSalesLines` bereitet unter anderem VK-Preis und Zeilenbetrag auf. Das ältere `getItem` verwendet eine generische Artikelabbildung.
 
-- `schemaVersion = "1.0"`,
-- `salesOrderNo`,
-- `inventoryCalculation = "CURRENT_INVENTORY"`,
-- `recommendations`,
-- Action- und Reason-Codes sowie optionalem `replacementItem`.
-
-Dieser Vertrag darf nicht mit dem aktuellen `scores`-Vertrag vermischt werden. Seine Fehlermeldungen können im Übersetzungsbestand weiterhin vorkommen, ohne Bestandteil des aktuellen Hauptablaufs zu sein.
-
-### 15.3 Weitere vorhandene Gerüste
-
-- Die öffentliche Methode `CallKIAgent` in der [Verkaufsauftragserweiterung](src/pageext/Pag-Ext52000.SalesOrderExt.al) verwendet noch `PopulateDataObjects()` und `FillInteraction()`. Sie ist im gelesenen Seitenstand nicht über eine eigene Aktion angebunden.
-- [Base Functions](src/codeunit/Cod52000.BaseFunctions.al) implementiert zwar das Interface `M365 AI Operation`, seine Methoden enthalten aber keine fachliche Implementierung.
-
-Diese Bausteine sollten nicht als bereits fertige alternative Produktionsprozesse beschrieben oder eingerichtet werden.
-
-### 15.4 Abweichender Datenumfang
-
-Das ältere `getSalesLines` bereitet unter anderem VK-Preis und Zeilenbetrag auf. Das ältere `getItem` verwendet eine generische Artikelabbildung. `CallKIAgent` kann Datenentitäten befüllen.
-
-Die Aussage „der aktuelle Bewertungsablauf bereitet keine Preis- oder Debitorenfelder vor“ gilt daher nicht automatisch für eine spätere Aktivierung dieser älteren Wege.
+Die Aussage „der aktuelle Bewertungsablauf bereitet keine Preis- oder Debitorenfelder vor“ gilt daher nicht automatisch für die weiterhin registrierten älteren Tools.
 
 <a id="lokalisierung"></a>
 ## 16. Deutsche Lokalisierung
 
 Vorhanden sind:
 
-- [Generierte Quelldatei](Translations/Food%20Order%20Assistant.g.xlf)
-- [Deutsche Übersetzungsdatei](Translations/Food%20Order%20Assistant.de-DE.xlf)
+- [Generierte Quelldatei](translations/Food%20Order%20Assistant.g.xlf)
+- [Deutsche Übersetzungsdatei](translations/Food%20Order%20Assistant.de-DE.xlf)
 
 Die deutsche Datei enthält Beschriftungen, Hinweise, Bestätigungen und Fehlermeldungen. Die Beispiele der Benutzeroberfläche in dieser Dokumentation orientieren sich an diesen Übersetzungen.
 
@@ -1137,7 +1116,7 @@ Die aktuelle Übernahme verwendet bei Teillieferungen den Aufteilungspfad und ä
 
 **Antwort muss `salesOrderNo` / `schemaVersion` enthalten**
 
-Diese Prüfung gehört zum älteren `recommendations`-Vertrag. Der aktuelle Bewertungsablauf erwartet `scores`. Bei Auftreten den tatsächlich verwendeten Aufrufpfad und App-Stand prüfen.
+Diese Meldung passt nicht zum aktuellen `scores`-Vertrag. Prüfen, ob ein veralteter Systemprompt oder eine andere App-Version verwendet wird.
 
 ### 18.4 Informationen für den Support
 
@@ -1200,6 +1179,8 @@ Die im [Manifest](app.json) gesetzten Optionen zum Debuggen und Herunterladen vo
 <a id="wartung"></a>
 ## 20. Wartung, Weiterentwicklung und Begriffe
 
+Die Codeanalyse wird in [.vscode/settings.json](.vscode/settings.json) mit dem bereitgestellten [PTE-Ruleset](pte.default.ruleset.json) konfiguriert. Änderungen an AppSourceCop-Regeln sind nicht Teil dieses PTE-Setups.
+
 ### 20.1 Änderungen an Suchregeln
 
 Die harte Vorauswahl liegt in der [Kandidatenverwaltung](src/codeunit/MCONItemReplCandMgt.Codeunit.al).
@@ -1257,4 +1238,4 @@ Insbesondere nicht:
 - [Ergebnisdialog](src/page/MCONItemReplProposals.Page.al)
 - [Berechtigungssatz](src/permissionset/MCONItemRepl.PermissionSet.al)
 - [Automatisierte Tests](src/test/MCONItemReplTests.Codeunit.al)
-- [Deutsche Übersetzungen](Translations/Food%20Order%20Assistant.de-DE.xlf)
+- [Deutsche Übersetzungen](translations/Food%20Order%20Assistant.de-DE.xlf)
